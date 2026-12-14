@@ -404,6 +404,12 @@ func (r *runner) getBodyOp(instr ssa.Instruction) (*ssa.UnOp, bool) {
 func (r *runner) isBodyProperlyHandled(bOp *ssa.UnOp) bool {
 	ccalls := *bOp.Referrers()
 
+	for _, ref := range ccalls {
+		if phi, ok := ref.(*ssa.Phi); ok && r.closesConditionalBody(bOp, phi) {
+			return !r.checkConsumption || r.hasConsumptionForBody(bOp)
+		}
+	}
+
 	for _, ccall := range ccalls {
 		if r.isCloseCall(ccall) {
 			// Early return if consumption checking is disabled
